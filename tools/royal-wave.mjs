@@ -1,0 +1,12 @@
+import fs from 'fs'; import { cloud } from './cloud.mjs';
+const a = JSON.parse(fs.readFileSync(process.argv[2])), m = new Map(), v = [], ix = [];
+for (let i = 0; i < a.length; i += 3) { const k = a.slice(i, i + 3).map(x => Math.round(x * 50)).join(); let j = m.get(k); if (j === undefined) { m.set(k, j = v.length / 3); v.push(a[i], a[i + 1], a[i + 2]); } ix.push(j); }
+const f = []; for (let i = 0; i < ix.length; i += 3) if (ix[i] !== ix[i + 1] && ix[i + 1] !== ix[i + 2] && ix[i] !== ix[i + 2] && [0, 1, 2].every(k => { const j = ix[i + k] * 3; return v[j] > -160 && v[j] < -78 && v[j + 2] > -40 && v[j + 2] < 62 && v[j + 1] > -.8; })) f.push(ix[i], ix[i + 1], ix[i + 2]);
+const nm = (i) => { const p = [0, 1, 2].map(k => f[i + k] * 3), x = [0, 1, 2].map(d => v[p[1] + d] - v[p[0] + d]), y = [0, 1, 2].map(d => v[p[2] + d] - v[p[0] + d]), n = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]], l = Math.hypot(...n) || 1; return n.map(t => t / l); };
+const em = new Map(); for (let i = 0; i < f.length; i += 3) { const n = nm(i); for (let j = 0; j < 3; j++) { const p = f[i + j], q = f[i + (j + 1) % 3], k = p < q ? p * 4194304 + q : q * 4194304 + p, e = em.get(k); if (!e) em.set(k, [p, q, n, 1, 0]); else { e[3]++; if (Math.abs(e[2][0] * n[0] + e[2][1] * n[1] + e[2][2] * n[2]) < .8) e[4] = 1; } } }
+const V = Float32Array.from(v), edges = [], faces = []; for (const [p, q, , c, s] of em.values()) if (c === 1 || s) { const e = [...v.slice(p * 3, p * 3 + 3), ...v.slice(q * 3, q * 3 + 3)]; const flat = Math.abs(e[1] - e[4]) < .1; edges.push([e, flat ? 1 : .35]); }
+for (let i = 0; i < f.length; i += 3) faces.push([V, f[i], f[i + 1], f[i + 2], 1, false]);
+// the file holds the bare frame: close each floor with the facade that hangs between two slabs
+const fv = [], fi = []; for (const [e] of edges) if (Math.abs(e[1] - e[4]) < .05 && Math.hypot(e[3] - e[0], e[5] - e[2]) > .7 && e[1] > 3) { const n = fv.length / 3; fv.push(e[0], e[1], e[2], e[3], e[4], e[5], e[3], e[4] - 3.4, e[5], e[0], e[1] - 3.4, e[2]); fi.push(n, n + 1, n + 2, n, n + 2, n + 3); }
+const FV = Float32Array.from(fv); for (let i = 0; i < fi.length; i += 3) faces.push([FV, fi[i], fi[i + 1], fi[i + 2], 1.5, false]); console.log('facade quads', fi.length / 6);
+await cloud(process.argv[3], { edges, faces, solid: [[FV, Uint32Array.from(fi.filter((_, i) => { const q = fi[i - i % 6] * 3; return Math.hypot(FV[q + 3] - FV[q], FV[q + 5] - FV[q + 2]) > 2.2; }))], [V, Uint32Array.from(f)]], fit: 1.04, yaw: .6, share: .5, target: 24000 });

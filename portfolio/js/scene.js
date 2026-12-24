@@ -6,17 +6,18 @@
   if (!G || !site || !cv) return;
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('calm');
   const phone = matchMedia('(pointer:coarse)').matches || innerWidth < 760;
-  const N = phone ? 20000 : 60000;
+  const N = phone ? 50000 : 90000;
   let R;
   try { R = new G.WebGLRenderer({ canvas: cv, antialias: !phone, alpha: true }); } catch { return; }
-  let ratio = Math.min(devicePixelRatio || 1, 1.5);
+  let ratio = Math.min(devicePixelRatio || 1, phone ? 2 : 1.5);
   R.setPixelRatio(ratio);
   const scene = new G.Scene(), cam = new G.Camera();
   const rnd = Math.random;
 
   /* ---------- sampling: turn geometry into points along edges (bright) and surfaces (soft) ---------- */
   const pick = (A, r) => { let lo = 0, hi = A.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; A[m][0] < r ? lo = m + 1 : hi = m; } return A[lo]; };
-  function sample(parts, n = N, soft = .24) {
+  function sample(parts, n = N, soft = .24, solid = true) {
+    if (solid) soft = Math.max(soft, .42);
     const E = [], S = []; let et = 0, st = 0;
     const box = new G.Box3(), a = new G.Vector3(), b = new G.Vector3(), c = new G.Vector3(), u = new G.Vector3(), v = new G.Vector3();
     for (const [geo, iso, gain = 1] of parts) {
@@ -26,15 +27,16 @@
       const p = geo.attributes.position, ix = geo.index, k = ix ? ix.count : p.count;
       for (let i = 0; i < k; i += 3) {
         a.fromBufferAttribute(p, ix ? ix.getX(i) : i); b.fromBufferAttribute(p, ix ? ix.getX(i + 1) : i + 1); c.fromBufferAttribute(p, ix ? ix.getX(i + 2) : i + 2);
-        st += u.subVectors(b, a).cross(v.subVectors(c, a)).length() / 2; S.push([st, a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z]);
+        st += u.subVectors(b, a).cross(v.subVectors(c, a)).length() / 2; u.cross(v).normalize(); const f = u.x * .56 + u.z * .83; S.push([st, a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, solid ? .1 + .4 * u.y * u.y + .24 * (1 - u.y * u.y) * f * f : .34]);
       }
     }
     const m = box.getCenter(new G.Vector3()), s = box.getSize(new G.Vector3()), h = Math.max(Math.hypot(s.x, s.z) / 2, s.y / 2) || 1;
     const out = new Float32Array(n * 4), M = [m.x, m.y, m.z];
     for (let i = 0; i < n; i++) {
       if (rnd() > soft && E.length) { const e = pick(E, rnd() * et), f = rnd(); for (let d = 0; d < 3; d++) out[i * 4 + d] = (e[1 + d] + (e[4 + d] - e[1 + d]) * f - M[d]) / h + (rnd() - .5) * .003; out[i * 4 + 3] = 1; }
-      else { const t = pick(S, rnd() * st); let q = rnd(), w = rnd(); if (q + w > 1) { q = 1 - q; w = 1 - w; } for (let d = 0; d < 3; d++) out[i * 4 + d] = (t[1 + d] * (1 - q - w) + t[4 + d] * q + t[7 + d] * w - M[d]) / h; out[i * 4 + 3] = .34; }
+      else { const t = pick(S, rnd() * st); let q = rnd(), w = rnd(); if (q + w > 1) { q = 1 - q; w = 1 - w; } for (let d = 0; d < 3; d++) out[i * 4 + d] = (t[1 + d] * (1 - q - w) + t[4 + d] * q + t[7 + d] * w - M[d]) / h; out[i * 4 + 3] = t[10]; }
     }
+    if (solid) { const v = out.block = { v: new Float32Array(S.length * 9) }; S.forEach((t, i) => { for (let d = 0; d < 9; d++) v.v[i * 9 + d] = (t[1 + d] - M[d % 3]) / h; }); }
     return out;
   }
   const project = id => { const parts = []; site.builders()[id]((geo, key, iso) => parts.push([geo, iso])); return sample(parts); };
@@ -100,7 +102,7 @@
       for (let k = 0; k < 7; k++) { const a = .5 + k * .358, g = box(.08, 1.12, 2.1).translate(0, 0, 3.55).rotateY(a + Math.PI / 2); p.push([g.translate(-1, -4.3, 2)]); }
       for (const [x, z] of [[-6, -4], [6, -4], [6, 4], [-6, 4]]) { const c = new G.LineCurve3(new G.Vector3(0, 4.8, 0), new G.Vector3(x, -4.8, z)); p.push([new G.TubeGeometry(c, 1, .03, 3), null, 1.3]); }
       for (let k = 1; k < 5; k++) p.push([box(12 * k / 5, .02, 8 * k / 5, 0, 4.8 - 9.6 * k / 5, 0), null, .5]);
-      return sample(p, N, .1);
+      return sample(p, N, .1, false);
     },
     // study model of a stadium woven from leaning ribs
     nest() {
@@ -170,13 +172,14 @@
   }
   const flat = (() => { const o = new Float32Array(N * 4); for (let i = 0; i < N; i++) o.set([rnd(), rnd(), rnd(), .5 + rnd() * .5], i * 4); return o; })();
   // share: a part of the points keeps flowing (negative brightness marks them) while the rest builds the model
-  const withFlow = (m, part) => { const o = new Float32Array(m); for (let i = 0; i < N; i++) if (rnd() < part) o.set([flat[i * 4], flat[i * 4 + 1], flat[i * 4 + 2], -flat[i * 4 + 3]], i * 4); return o; };
+  const withFlow = (m, part) => { const o = new Float32Array(m); o.block = m.block; for (let i = 0; i < N; i++) if (rnd() < part) o.set([flat[i * 4], flat[i * 4 + 1], flat[i * 4 + 2], -flat[i * 4 + 3]], i * 4); return o; };
 
   let wave = null; // Royal Wave, sampled ahead of time from the real structural model
   const cache = {};
   // projects with a real model: their points come from a file, like Royal Wave
-  const real = window.real, cloud = {}, asked = {}, POSE = { theater: [.45, .4, .34], mosque: [.5, .45, .3], madar: [.6, .45, .5], jish: [.5, .4, .52] };
-  const ask = id => { if (asked[id]) return asked[id]; return asked[id] = real.points(id).then(q => { const o = new Float32Array(N * 4); for (let i = 0; i < N; i++) { for (let d = 0; d < 3; d++) o[i * 4 + d] = q[i * 3 + d] / 20000; o[i * 4 + 3] = i % 10 < 2 ? .34 : .95; } cloud[id] = o; }).catch(e => { console.error(id, e); cloud[id] = project(id); }); };
+  const real = window.real, cloud = {}, asked = {}, POSE = { theater: [-.7, .4, .34], mosque: [-.62, .4, .42], madar: [-.6, .45, .5], jish: [-.55, .4, .6], d9: [-.72, .35, .2] };
+  const unpack = q => { const o = new Float32Array(N * 4); for (let i = 0; i < N; i++) { const j = i % q.n; for (let d = 0; d < 3; d++) o[i * 4 + d] = q.p[j * 3 + d] / 20000; o[i * 4 + 3] = q.tone[j] / 200; } o.block = q; return o; };
+  const ask = id => asked[id] ??= real.points(id).then(q => { cloud[id] = unpack(q); }).catch(e => { console.error(id, e); cloud[id] = project(id); });
   const waits = key => key.slice(0, 2) === 'p:' && real && real.has(key.slice(2)) && !cloud[key.slice(2)];
   function shape(key) {
     if (cache[key]) return cache[key];
@@ -187,7 +190,7 @@
     else if (key === 'logo') { d = withFlow(logo(), .5); kind = 4; yaw = 0; amp = .22; tilt = 0; }
     else if (key === 'mark') { d = logo(); yaw = 0; amp = .15; tilt = 0; }
     else if (waits(key)) { ask(key.slice(2)); return { d: flat, kind: 3, yaw: 0, amp: 0, tilt: 0 }; }
-    else if (key[0] === 'p') { const id = key.slice(2); if (id === 'd9') { if (!wave) return { d: flat, kind: 3, yaw: 0, amp: 0, tilt: 0 }; d = wave; } else if (cloud[id]) { d = cloud[id]; if (POSE[id]) [yaw, amp, tilt] = POSE[id]; } else d = project(id); if (id === 'door') { yaw = .2; amp = .35; tilt = .12; } }
+    else if (key[0] === 'p') { const id = key.slice(2); if (id === 'd9') { if (!wave) return { d: flat, kind: 3, yaw: 0, amp: 0, tilt: 0 }; d = wave; } else if (cloud[id]) d = cloud[id]; else d = project(id); if (POSE[id]) [yaw, amp, tilt] = POSE[id]; if (id === 'door') { yaw = .2; amp = .35; tilt = .12; } }
     else { const id = key.slice(2); d = shapes[id](); if (id === 'lens' || id === 'phone') { yaw = -.35; amp = .3; tilt = .1; } if (id === 'boards') { yaw = -.2; amp = .3; tilt = .16; } if (id === 'nest' || id === 'stadium') tilt = .55; }
     return cache[key] = { d, kind, yaw, amp, tilt };
   }
@@ -211,25 +214,29 @@
     if(p.w>0.)return model(p.xyz,c,r);
     float x=(p.x*2.-1.)*asp*1.12;return vec3(x,-.72+.13*sin(x*1.9+.7+t*.18)+.05*sin(x*4.1-t*.25)-pow(p.y,1.8)*.45,(p.z-.5)*.5);}
   float lum(vec4 p,float k,float sd,vec4 c){float g=clamp(c.z*1.75,.3,1.);if(k<.5)return p.w*g;if(k<1.5)return p.w>0.&&c.w>.5?p.w*g:.22;if(k<2.5){float f=fract(p.y*3.);return (.22+1.1*pow(1.-f,3.))*(asp<1.?.5:1.);}if(k<3.5)return sd>.86?.42:.07;return p.w>0.?p.w*g:.18+.45*pow(1.-p.y,4.);}
-  vec4 cam(vec3 p){float d=3.7;float w=d/(d-p.z);return vec4(p.x*w/asp,p.y*w,0.,1.);}
+  vec4 cam(vec3 p){float d=3.7;float w=d/(d-p.z);return vec4(p.x*w/asp,p.y*w,-p.z*.4,1.);}
   `;
   const U = { t: { value: 0 }, asp: { value: 1 }, mixv: { value: 0 }, calm: { value: RM ? 1 : 0 }, cA: { value: new G.Vector4(0, 0, .5, 0) }, cB: { value: new G.Vector4(0, 0, .5, 0) }, rA: { value: new G.Vector3() }, rB: { value: new G.Vector3() }, kA: { value: 0 }, kB: { value: 0 }, mouse: { value: new G.Vector2(9, 9) }, hov: { value: 0 }, px: { value: ratio }, line: { value: 0 }, draw: { value: 0 }, fade: { value: 1 }, small: { value: phone ? 1 : 0 } };
   const glow = { transparent: true, depthTest: false, depthWrite: false, blending: G.CustomBlending, blendSrc: G.OneFactor, blendDst: G.OneFactor, uniforms: U };
-  const mat = new G.RawShaderMaterial({ ...glow,
+  const mat = new G.RawShaderMaterial({ ...glow, depthTest: true,
     vertexShader: COMMON + `attribute vec4 position,from;attribute float seed;uniform float px,fade,small;varying float vL,vS;
     void main(){float m=smoothstep(seed*.34,seed*.34+.66,mixv);m=m*m*(3.-2.*m);
       vec3 a=place(from,kA,cA,rA,seed),b=place(position,kB,cB,rB,seed);vec3 p=mix(a,b,m);
       float burst=sin(m*3.1416)*(1.-calm);float an=seed*251.;p+=vec3(cos(an),sin(an*1.7),sin(an*.6))*burst*(.05+.2*fract(seed*37.));
-      p.xy+=vec2(sin(t*.7+an),cos(t*.6+an*1.3))*.0022*(1.-calm);
+      p.xy+=vec2(sin(t*.7+an),cos(t*.6+an*1.3))*.0012*(1.-calm);
       vec2 d=p.xy-vec2(mouse.x*asp,mouse.y);float md=length(d),h=hov*smoothstep(.3,0.,md);p.xy+=normalize(d+1e-5)*h*.07*(.4+fract(seed*91.));
-      gl_Position=cam(p);float tw=.62+.38*sin(t*(1.+fract(seed*13.)*2.)+an);float big=step(.985,fract(seed*77.));
+      gl_Position=cam(p);float still=step(kB,.5)*m;float tw=mix(.62,.88,still)+mix(.38,.12,still)*sin(t*(1.+fract(seed*13.)*2.)+an);float big=step(.985,fract(seed*77.));
       vS=big;vL=mix(lum(from,kA,seed,cA),lum(position,kB,seed,cB),m)*tw*(1.+h*1.2+big*1.1)*(1.-burst*.35)*fade;
-      gl_PointSize=px*(1.55+big*2.6+fract(seed*19.)*.75+small*.25)*(1.+p.z*.25);}`,
+      gl_PointSize=px*(1.3+big*mix(2.6,.9,still)+fract(seed*19.)*.55+small*.25)*(1.+p.z*.25);}`,
     fragmentShader: `precision mediump float;varying float vL,vS;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float f=mix(1.-d*.55,pow(1.-d,1.6),vS);vec3 c=mix(vec3(.2,.46,1.),vec3(.84,.93,1.),clamp(vL*.95*f,0.,1.));vec3 o=c*f*vL;gl_FragColor=vec4(o,max(o.r,max(o.g,o.b)));}` });
   const geo = new G.BufferGeometry(), pb = new G.BufferAttribute(new Float32Array(N * 4), 4), pa = new G.BufferAttribute(new Float32Array(N * 4), 4), sd = new Float32Array(N);
   for (let i = 0; i < N; i++) sd[i] = rnd(); pa.setUsage(G.DynamicDrawUsage); pb.setUsage(G.DynamicDrawUsage);
   geo.setAttribute('position', pb); geo.setAttribute('from', pa); geo.setAttribute('seed', new G.BufferAttribute(sd, 1));
-  const pts = new G.Points(geo, mat); pts.frustumCulled = false; scene.add(pts);
+  const pts = new G.Points(geo, mat); pts.frustumCulled = false; pts.renderOrder = 1; scene.add(pts);
+  // the blocker: drawn into depth only. It rises from behind as the model settles, so nothing pops
+  const bm = new G.RawShaderMaterial({ uniforms: { ...U, back: { value: 1 } }, side: G.DoubleSide, vertexShader: COMMON + 'attribute vec3 position;uniform float back;void main(){vec3 p=model(position,cB,rB);p.z-=back;gl_Position=cam(p);gl_Position.xy=cam(p+vec3(0.,0.,back)).xy;}', fragmentShader: 'precision mediump float;void main(){gl_FragColor=vec4(0.);}' });
+  bm.colorWrite = false; const block = new G.Mesh(new G.BufferGeometry(), bm); block.frustumCulled = false; block.visible = false; scene.add(block); const blocks = new Map();
+  const setBlock = (b, k) => { block.visible = !!b && k > .45; if (!block.visible) return; let g = blocks.get(b); if (!g) { g = new G.BufferGeometry(); g.setAttribute('position', new G.BufferAttribute(b.v, 3)); if (b.i) g.setIndex(new G.BufferAttribute(b.i, 1)); blocks.set(b, g); } block.geometry = g; const e = Math.min(1, (k - .45) / .55); bm.uniforms.back.value = .012 + 1.3 * Math.pow(1 - e, 2.); };
 
   /* ribbon lines behind the greeting */
   const LV = phone ? 54 : 104, LU = phone ? 90 : 170, lp = new Float32Array(LV * LU * 3), li = [];
@@ -251,7 +258,7 @@
   }
   const centre = (st, out, rot, time) => {
     const r = st.el && st.el.isConnected ? st.el.getBoundingClientRect() : null, H = innerHeight;
-    if (r && r.width) out.set((r.left + r.width / 2 - innerWidth / 2) / (H / 2), -(r.top + r.height / 2 - H / 2) / (H / 2), Math.min(r.width, r.height * 1.05) / H * (st.s.kind === 0 && st.key !== 'mark' ? 1.16 : 1), st.solid ? 1 : 0); else out.set(0, 0, .6, st.solid ? 1 : 0);
+    if (r && r.width) out.set((r.left + r.width / 2 - innerWidth / 2) / (H / 2), -(r.top + r.height / 2 - H / 2) / (H / 2), Math.min(r.width, r.height * 1.05) / H * (st.s.kind === 0 && st.key !== 'mark' ? 1.2 : 1), st.solid ? 1 : 0); else out.set(0, 0, .6, st.solid ? 1 : 0);
     rot.set(st.s.yaw, RM ? 0 : st.s.amp, st.s.tilt);
   };
   const mt = new G.Vector2(9, 9); let ht = 0;
@@ -279,7 +286,7 @@
     U.fade.value += ((site.quiet ? .35 : 1) - U.fade.value) * (RM ? 1 : Math.min(1, dt * 4));
     U.mouse.value.lerp(mt, Math.min(1, dt * 11)); U.hov.value += (ht - U.hov.value) * Math.min(1, dt * 5);
     if (site.link) site.link(B.key, m, U.cB.value);
-    R.render(scene, cam);
+    setBlock(B.s.d.block, m); R.render(scene, cam);
   }
   let last = performance.now(), still = '';
   R.setAnimationLoop(now => {
@@ -291,13 +298,7 @@
   cv.addEventListener('webglcontextlost', () => document.documentElement.classList.remove('live'));
   document.documentElement.classList.add('live');
 
-  fetch('model/royal-wave.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => {
-    const q = new Int16Array(b), o = new Float32Array(N * 4);
-    for (let i = 0; i < N; i++) { for (let d = 0; d < 3; d++) o[i * 4 + d] = q[i * 3 + d] / 20000; o[i * 4 + 3] = i % 10 < 2 ? .34 : .95; }
-    // street markings far from the building: move those points onto the building
-    for (let i = 0; i < N; i++) if (o[i * 4 + 1] < -.4 && Math.hypot(o[i * 4], o[i * 4 + 2]) > .8) { let j; do j = (rnd() * N) | 0; while (o[j * 4 + 1] < -.4); for (let d = 0; d < 4; d++) o[i * 4 + d] = o[j * 4 + d]; }
-    wave = o;
-  }).catch(e => console.error('royal-wave', e));
+  if (real) real.points('royal-wave').then(q => { wave = unpack(q); }).catch(e => { console.error('royal-wave', e); wave = project('d9'); }); else wave = project('d9');
   // build the remaining shapes while the page is idle, one at a time
   const todo = [...site.order], idle = window.requestIdleCallback || (f => setTimeout(f, 120));
   const next = () => { const k = todo.shift(); if (!k) return; if (k !== 'p:d9') shape(k); idle(next); }; setTimeout(() => idle(next), 1800);

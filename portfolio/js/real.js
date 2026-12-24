@@ -1,6 +1,6 @@
 /* المجسمات الحقيقية للمشاريع: نفس ملفات الريفت المعروضة في جولاتها، مبسّطة.
    model/<id>.bin        المجسم للعارض ولجولة السيارة
-   model/<id>-points.bin الجزيئات للصفحة الرئيسية (60 ألف نقطة، نفس صيغة royal-wave.bin) */
+   model/<id>-points.bin الجزيئات للصفحة الرئيسية (60 ألف نقطة بتظليلها، ومعها كتلة مخفية تحجب اللي وراها) */
 window.real = (() => {
   const ids = ['jish', 'madar', 'theater', 'mosque'], kept = {}, base = new URL('../model/', document.currentScript.src);
   const get = async f => { const r = await fetch(new URL(f, base)); if (!r.ok) throw Error(f + ' ' + r.status); return r; };
@@ -31,6 +31,13 @@ window.real = (() => {
       const geo = (p, n) => { const g = new G.BufferGeometry(); g.setAttribute('position', new G.BufferAttribute(p, 3)); if (n) g.setAttribute('normal', new G.BufferAttribute(n, 3)); return g; };
       for (const p of kept[id].parts) add(geo(p.p, p.n), p.key, null, geo(p.l));
     },
-    points: async id => new Int16Array(await (await get(id + '-points.bin')).arrayBuffer())
+    // particles plus the blocker that hides whatever stands behind a wall
+    async points(id) {
+      let b = await (await get(id + '-points.bin')).arrayBuffer();
+      if (new Uint8Array(b, 0, 2)[0] === 31) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+      const [n, verts, ni] = new Uint32Array(b, 0, 3), nv = verts * 3, at = 12 + n * 7 + (4 - n * 7 % 4) % 4, q = new Int16Array(b, at, nv), v = new Float32Array(nv);
+      for (let i = 0; i < nv; i++) v[i] = q[i] / 20000;
+      return { n, p: new Int16Array(b, 12, n * 3), tone: new Uint8Array(b, 12 + n * 6, n), v, i: new Uint16Array(b, at + (nv + nv % 2) * 2, ni) };
+    }
   };
 })();
