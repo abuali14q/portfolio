@@ -11,9 +11,11 @@
 <meta property="og:type" content="website"><meta property="og:locale" content="ar_SA"><meta property="og:url" content="https://qaffas.pages.dev/portfolio/drive/">
 <meta property="og:title" content="عبدالله القفاص — جولة بالسيارة بين مشاريعي"><meta property="og:description" content="قُد السيارة بين المباني التي صممتها، واقترب من أي مبنى لتقرأ عنه.">
 <meta property="og:image" content="https://qaffas.pages.dev/portfolio/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600&family=Inter+Tight:wght@500;600&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:"Readex Pro";font-weight:300 600;font-display:swap;src:url(../lib/fonts/readex-ar.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Readex Pro";font-weight:300 600;font-display:swap;src:url(../lib/fonts/readex-la.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-200B,U+2012-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:"Inter Tight";font-weight:400 600;font-display:swap;src:url(../lib/fonts/inter-la.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+
 /* VOICE: playful but calm — a night drive through the architect's own town.
    IDEA: every project Abdullah designed stands on its own plot along a ring road; you drive up to one and its story opens.
    PICTURE: a small toy car with warm headlights on a navy ground, buildings glowing with blue edges under the stars.
@@ -74,11 +76,11 @@ body.coarse #card{bottom:auto;top:78px;padding:14px 18px}body.coarse #card h2{fo
   <div class="tools"><button class="pill" id="menu" aria-expanded="false" aria-controls="list"></button><button class="pill" id="lang"></button><a class="pill" href="../" id="classic"></a></div>
 </header>
 <nav id="list" hidden></nav>
-<section id="card" aria-live="polite"><small id="ck"></small><h2 id="ct"></h2><p id="cd"></p><div class="go"><a id="cl" href="../"></a><a id="ctour" href="../" hidden></a></div></section>
+<section id="card" aria-live="polite"><small id="ck"></small><h2 id="ct">المشروع</h2><p id="cd"></p><div class="go"><a id="cl" href="../">افتح المشروع</a><a id="ctour" href="../" hidden></a></div></section>
 <div id="help"></div>
 <div class="touch" id="steer"><button data-k="left" aria-label="يسار">◀</button><button data-k="right" aria-label="يمين">▶</button></div>
 <div class="touch" id="pedal"><button data-k="up" aria-label="تقدّم">▲</button><button data-k="down" aria-label="رجوع">▼</button></div>
-<div id="intro"><div><h1 id="ih"></h1><p id="ip"></p><button id="go" disabled></button><span id="pct"></span></div></div>
+<div id="intro" role="main"><div><h1 id="ih"></h1><p id="ip"></p><button id="go" disabled></button><span id="pct"></span></div></div>
 
 <script src="../js/data.js"></script>
 <script type="module">

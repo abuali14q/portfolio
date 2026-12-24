@@ -7,3 +7,7 @@
 - `tools/build-models.mjs` يولّد ملفات `model/` من ملف `model.bin` لكل جولة: `npm i meshoptimizer` ثم `node tools/build-models.mjs <مجلد فيه theater/model.bin وغيره> portfolio/model`.
 - للتجربة محلياً: `python3 -m http.server` ثم افتح `/portfolio/`.
 - الجزيئات: `*-points.bin` فيها النقاط بتظليلها ومعها كتلة مخفية تحجب اللي ورا الجدران (`tools/cloud.mjs`). رويال ويف له سكربته `tools/royal-wave.mjs`، وياخذ `rw.json` من `tools/export-structure.js`.
+- `portfolio/js/theme.js` الهويات اللونية الأربع، و`portfolio/js/more.js` الإضافات (قبل وبعد، وراء المشروع، تدوير الجزيئات…).
+- الخط العربي مضمّن داخل الصفحات، ونسخته في `portfolio/lib/fonts/`.
+- `portfolio/_headers` لمدة التخزين المؤقت في Cloudflare. لو عندك ملف بنفس الاسم في مصدرك ادمجهم ولا تستبدله.
+- `portfolio/sw.js` يشغّل الموقع بدون إنترنت. غيّر الرقم في `qaffas-v1` لو احتجت تمسح النسخ المحفوظة عند الزوار.

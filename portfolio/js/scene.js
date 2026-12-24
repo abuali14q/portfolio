@@ -216,7 +216,7 @@
   float lum(vec4 p,float k,float sd,vec4 c){float g=clamp(c.z*1.75,.3,1.);if(k<.5)return p.w*g;if(k<1.5)return p.w>0.&&c.w>.5?p.w*g:.22;if(k<2.5){float f=fract(p.y*3.);return (.22+1.1*pow(1.-f,3.))*(asp<1.?.5:1.);}if(k<3.5)return sd>.86?.42:.07;return p.w>0.?p.w*g:.18+.45*pow(1.-p.y,4.);}
   vec4 cam(vec3 p){float d=3.7;float w=d/(d-p.z);return vec4(p.x*w/asp,p.y*w,-p.z*.4,1.);}
   `;
-  const U = { t: { value: 0 }, asp: { value: 1 }, mixv: { value: 0 }, calm: { value: RM ? 1 : 0 }, cA: { value: new G.Vector4(0, 0, .5, 0) }, cB: { value: new G.Vector4(0, 0, .5, 0) }, rA: { value: new G.Vector3() }, rB: { value: new G.Vector3() }, kA: { value: 0 }, kB: { value: 0 }, mouse: { value: new G.Vector2(9, 9) }, hov: { value: 0 }, px: { value: ratio }, line: { value: 0 }, draw: { value: 0 }, fade: { value: 1 }, small: { value: phone ? 1 : 0 } };
+  const U = { t: { value: 0 }, asp: { value: 1 }, mixv: { value: 0 }, calm: { value: RM ? 1 : 0 }, cA: { value: new G.Vector4(0, 0, .5, 0) }, cB: { value: new G.Vector4(0, 0, .5, 0) }, rA: { value: new G.Vector3() }, rB: { value: new G.Vector3() }, kA: { value: 0 }, kB: { value: 0 }, mouse: { value: new G.Vector2(9, 9) }, hov: { value: 0 }, px: { value: ratio }, lo: { value: new G.Vector3(.2, .46, 1) }, hi: { value: new G.Vector3(.84, .93, 1) }, ln: { value: new G.Vector3(.36, .62, 1) }, ink: { value: 0 }, line: { value: 0 }, draw: { value: 0 }, fade: { value: 1 }, small: { value: phone ? 1 : 0 } };
   const glow = { transparent: true, depthTest: false, depthWrite: false, blending: G.CustomBlending, blendSrc: G.OneFactor, blendDst: G.OneFactor, uniforms: U };
   const mat = new G.RawShaderMaterial({ ...glow, depthTest: true,
     vertexShader: COMMON + `attribute vec4 position,from;attribute float seed;uniform float px,fade,small;varying float vL,vS;
@@ -228,7 +228,7 @@
       gl_Position=cam(p);float still=step(kB,.5)*m;float tw=mix(.62,.88,still)+mix(.38,.12,still)*sin(t*(1.+fract(seed*13.)*2.)+an);float big=step(.985,fract(seed*77.));
       vS=big;vL=mix(lum(from,kA,seed,cA),lum(position,kB,seed,cB),m)*tw*(1.+h*1.2+big*1.1)*(1.-burst*.35)*fade;
       gl_PointSize=px*(1.3+big*mix(2.6,.9,still)+fract(seed*19.)*.55+small*.25)*(1.+p.z*.25);}`,
-    fragmentShader: `precision mediump float;varying float vL,vS;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float f=mix(1.-d*.55,pow(1.-d,1.6),vS);vec3 c=mix(vec3(.2,.46,1.),vec3(.84,.93,1.),clamp(vL*.95*f,0.,1.));vec3 o=c*f*vL;gl_FragColor=vec4(o,max(o.r,max(o.g,o.b)));}` });
+    fragmentShader: `precision mediump float;uniform vec3 lo,hi;uniform float ink;varying float vL,vS;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float f=mix(1.-d*.55,pow(1.-d,1.6),vS);vec3 c=mix(lo,hi,clamp(vL*.95*f,0.,1.));if(ink>.5){float a=clamp(f*vL*1.25,0.,1.);gl_FragColor=vec4(c*a,a);return;}vec3 o=c*f*vL;gl_FragColor=vec4(o,max(o.r,max(o.g,o.b)));}` });
   const geo = new G.BufferGeometry(), pb = new G.BufferAttribute(new Float32Array(N * 4), 4), pa = new G.BufferAttribute(new Float32Array(N * 4), 4), sd = new Float32Array(N);
   for (let i = 0; i < N; i++) sd[i] = rnd(); pa.setUsage(G.DynamicDrawUsage); pb.setUsage(G.DynamicDrawUsage);
   geo.setAttribute('position', pb); geo.setAttribute('from', pa); geo.setAttribute('seed', new G.BufferAttribute(sd, 1));
@@ -246,7 +246,7 @@
     vertexShader: COMMON + `attribute vec3 position;uniform float line,draw,fade;varying float vL;void main(){vec2 q=ribbon(position.x,position.y);float e=abs(position.y-.5)*2.;
       vec2 d=q-vec2(mouse.x*asp,mouse.y);q.y+=hov*.05*smoothstep(.4,0.,length(d))*sign(d.y);
       vL=line*fade*(.1+.22*pow(e,5.))*smoothstep(draw,draw-.25,position.x)*(.7+.3*sin(position.x*9.+position.y*7.-t*.6));gl_Position=cam(vec3(q,0.));}`,
-    fragmentShader: `precision mediump float;varying float vL;void main(){vec3 o=vec3(.36,.62,1.)*vL;gl_FragColor=vec4(o,max(o.r,max(o.g,o.b)));}` });
+    fragmentShader: `precision mediump float;uniform vec3 ln;uniform float ink;varying float vL;void main(){if(ink>.5){float a=clamp(vL*1.2,0.,1.);gl_FragColor=vec4(ln*a,a);return;}vec3 o=ln*vL;gl_FragColor=vec4(o,max(o.r,max(o.g,o.b)));}` });
   const lines = new G.LineSegments(lg, lm); lines.frustumCulled = false; scene.add(lines);
 
   /* ---------- transitions ---------- */
@@ -259,7 +259,7 @@
   const centre = (st, out, rot, time) => {
     const r = st.el && st.el.isConnected ? st.el.getBoundingClientRect() : null, H = innerHeight;
     if (r && r.width) out.set((r.left + r.width / 2 - innerWidth / 2) / (H / 2), -(r.top + r.height / 2 - H / 2) / (H / 2), Math.min(r.width, r.height * 1.05) / H * (st.s.kind === 0 && st.key !== 'mark' ? 1.2 : 1), st.solid ? 1 : 0); else out.set(0, 0, .6, st.solid ? 1 : 0);
-    rot.set(st.s.yaw, RM ? 0 : st.s.amp, st.s.tilt);
+    rot.set(st.s.yaw + (st === B ? site.spin || 0 : 0), RM ? 0 : st.s.amp, st.s.tilt);
   };
   const mt = new G.Vector2(9, 9); let ht = 0;
   if (!phone && !RM) { addEventListener('pointermove', e => { mt.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); if (U.hov.value < .02) U.mouse.value.copy(mt); ht = 1; }, { passive: true }); document.documentElement.addEventListener('pointerleave', () => ht = 0); }
@@ -291,7 +291,7 @@
   let last = performance.now(), still = '';
   R.setAnimationLoop(now => {
     const real = (now - last) / 1000; last = now; if (site.off) return;
-    if (RM) { const k = (site.cur && site.cur.key) + scrollY + innerWidth + innerHeight + !!wave + Object.keys(cloud).length + !!site.quiet + (B && B.key); if (k === still) return; still = k; }
+    if (RM) { const k = (site.cur && site.cur.key) + scrollY + innerWidth + innerHeight + (site.spin || 0) + (site.tint || 0) + !!wave + Object.keys(cloud).length + !!site.quiet + (B && B.key); if (k === still) return; still = k; }
     tick(Math.min(.35, real));
     if (real < .4) { seen++; if (real > .026) slow++; if (seen === 90) { if (slow > 45 && ratio > .75) { ratio = Math.max(.75, ratio - .25); R.setPixelRatio(ratio); U.px.value = ratio; W = 0; } seen = slow = 0; } }
   });
@@ -299,9 +299,12 @@
   document.documentElement.classList.add('live');
 
   if (real) real.points('royal-wave').then(q => { wave = unpack(q); }).catch(e => { console.error('royal-wave', e); wave = project('d9'); }); else wave = project('d9');
-  // build the remaining shapes while the page is idle, one at a time
-  const todo = [...site.order], idle = window.requestIdleCallback || (f => setTimeout(f, 120));
-  const next = () => { const k = todo.shift(); if (!k) return; if (k !== 'p:d9') shape(k); idle(next); }; setTimeout(() => idle(next), 1800);
+  // while idle, prepare only the scenes next to the current one, so nothing far away is computed or downloaded
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 120)); let at = null, wasKey = '';
+  const near = () => { const i = site.order.indexOf(site.cur?.key), k = [site.order[i + 1], site.order[i - 1]].find(k => k && !cache[k] && !asked[k.slice(2)] && k !== 'p:d9'); if (k) { shape(k); idle(near); } };
+  setInterval(() => { const key = site.cur?.key; document.documentElement.classList.toggle('gather', !!key && key[0] === 'p' && (key === 'p:d9' ? !wave : !!waits(key))); if (key !== wasKey) { wasKey = key; site.spin = 0; clearTimeout(at); at = setTimeout(() => idle(near), 900); } }, 250);
+  const paint = () => { const t = window.theme?.c; if (!t) return; U.lo.value.set(...t.lo); U.hi.value.set(...t.hi); U.ln.value.set(...t.ln); U.ink.value = t.ink; scene.traverse(o => { if (o.material?.blending === G.CustomBlending) { o.material.blendDst = t.ink ? G.OneMinusSrcAlphaFactor : G.OneFactor; } }); site.tint = (site.tint || 0) + 1e-3; };
+  paint(); addEventListener('theme', paint);
 
   if (location.hostname === 'localhost') window.sceneTest = { settle() { site.update(); for (let i = 0; i < 260; i++) { const want = site.cur; tick(1 / 30); if (B && B.key === want.key && m >= 1 && i > 60) break; } return B.key + ' ' + m; }, get N() { return N; }, tick, cost() { const g = R.getContext(), p = new Uint8Array(4), t = performance.now(); for (let i = 0; i < 40; i++) { tick(.016); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); } return (performance.now() - t) / 40; } };
 })();

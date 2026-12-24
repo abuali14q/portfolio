@@ -1,0 +1,12 @@
+/img/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/model/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/lib/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=2592000
+/portfolio/img/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/portfolio/model/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/portfolio/lib/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=2592000
