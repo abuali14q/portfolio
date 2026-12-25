@@ -319,6 +319,7 @@ html:not(.owner) :is(#edit,.tools .sep){display:none}
 <div class="toast" id="toast"></div>
 <input type="file" id="file" accept="image/*" hidden>
 <script src="js/theme.js"></script>
+<script src="js/icons.js"></script>
 
 <script>
 {
@@ -440,11 +441,11 @@ function renderHome(){
  $('#filters').innerHTML=CATS.map(c=>`<button class="chip${c[0]===cat?' on':''}" data-c="${c[0]}">${esc(c[0]==='all'?T.all[L]:c[1+L])}</button>`).join('')+(picks().size?`<button class="chip${cat==='fav'?' on':''}" data-c="fav">♥ ${site.pick?(L?'Picked for you':'مختارات لك'):(L?'Favourites':'المفضلة')} ${picks().size}</button>`:'')+`<button class="chip tlb${tl?' on':''}" data-tl aria-pressed="${tl}">${T.tline[L]}</button>`;
  const card=p=>`<a class="work rv${!inCat(p)?' hide':''}" href="#work-${p.id}"><div class="ph"><img id="ph-${p.id}" alt="" loading="lazy" decoding="async"></div><h3><span>${esc(short(p))}</span></h3><span class="kind">${esc(p.k[L])}${p.year?' · '+p.year:''}${p.wip?` · <b class="wip">${T.wip[L]}</b>`:''}</span></a>`,yr=p=>(p.year||'').slice(0,4),shown=sorted().filter(inCat);
  $('#works').classList.toggle('tl',tl);$('#works').innerHTML=tl?(a=>site.sort==='old'?a.sort((x,y)=>(x||'9999')<(y||'9999')?-1:1):a.sort().reverse())([...new Set(shown.map(yr))]).map(y=>`<section class="yr"><h3 class="yh">${y||T.undated[L]}</h3><div>${shown.filter(p=>yr(p)===y).map(card).join('')}</div></section>`).join(''):sorted().map(card).join('');
- $('#tags').innerHTML=CHIPS.map(t=>`<span>${t}</span>`).join('');
+ $('#tags').innerHTML=CHIPS.map(t=>`<span>${skillIcon(t)}${t}</span>`).join('');
  $('#roles').innerHTML=ROLES.map(r=>`<li><span>${esc(r[L])}</span>${r[3]?`<a href="${r[3]}" target="_blank" rel="noopener">${r[2]} ↗</a>`:`<small>${r[2]}</small>`}</li>`).join('');
  $('#act').innerHTML=ACT.map(x=>`<li><b>${esc(x[1+L])}</b><span>${esc(x[3+L])}</span>${x[0]?`<i>${x[0]}</i>`:''}</li>`).join('');
  $('#certs').innerHTML=CERTS.map(x=>`<li><b dir="ltr">${esc(x[0])}</b><span>${x[1]}</span><i>${x[2]}</i></li>`).join('');
- $('#skills').innerHTML=SKILLS.map(g=>`<div><small>${esc(g[L])}</small><div class="tags">${g[2].map(t=>`<span>${t}</span>`).join('')}</div></div>`).join('');
+ $('#skills').innerHTML=SKILLS.map(g=>`<div><small>${esc(g[L])}</small><ul class="sk">${g[2].map(t=>`<li>${skillIcon(t)}<span dir="ltr">${esc(t)}</span></li>`).join('')}</ul></div>`).join('');
  $('#ml').innerHTML=HL.map((h,i)=>`<li><i class="ball"></i><button data-go="moments:${i}">${esc(h.n[L])}</button></li>`).join('');$('#moments').style.setProperty('--n',HL.length);
  {const ys=P.map(p=>parseInt(p.year)).filter(Boolean);$('#facts').innerHTML=[[P.length,'مشاريع','projects'],[P.filter(p=>p.tour).length,'جولات ثلاثية الأبعاد','3D tours'],[Math.min(...ys)+'–'+Math.max(...ys),'سنوات العمل','years']].map(x=>`<span><b dir=ltr>${x[0]}</b>${x[1+L]}</span>`).join('')}
  paint();observe();state={};update();if(window.extras)extras.home();
