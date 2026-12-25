@@ -11,3 +11,8 @@
 - الخط العربي مضمّن داخل الصفحات، ونسخته في `portfolio/lib/fonts/`.
 - `portfolio/_headers` لمدة التخزين المؤقت في Cloudflare. لو عندك ملف بنفس الاسم في مصدرك ادمجهم ولا تستبدله.
 - `portfolio/sw.js` يشغّل الموقع بدون إنترنت. غيّر الرقم في `qaffas-v1` لو احتجت تمسح النسخ المحفوظة عند الزوار.
+- واجهة الفندق وتوهّج الجزيئات من النسخة المنشورة في 25 ديسمبر، مدموجة هنا مع بقية التحسينات.
+
+## النشر
+
+    npx wrangler pages deploy portfolio --project-name qaffas-portfolio --branch main

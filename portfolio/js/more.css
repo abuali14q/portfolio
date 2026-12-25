@@ -19,3 +19,7 @@
 @media(prefers-reduced-motion:reduce){.gather #wk::after{animation:none}.up,.pill,.ph .alt{transition:none!important}}
 @media print{.up,.toc,.duo{display:none!important}}
 .tools .tbtn{display:inline-grid;place-items:center}[data-theme]:not([data-theme=night]) .logo path[fill="#8fb8ff"]{fill:var(--blue)}
+.hero .facts{position:absolute;bottom:22px;inset-inline-start:28px;margin:0;z-index:2;flex-direction:column;align-items:flex-start;gap:4px}
+@media(max-width:860px){.hero .facts{bottom:20px;inset-inline-start:18px;flex-direction:row;flex-wrap:nowrap;gap:16px}.hero .facts span:last-child{display:none}}
+@media(max-height:560px){.hero .facts{display:none}}
+[data-theme=clay] .hero .facts{bottom:38px}
