@@ -7,7 +7,8 @@ export const $ = s => document.querySelector(s), $$ = s => [...document.querySel
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const RM = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer:coarse)').matches;
 const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch { return null; } };
-export const S = { L: store('qLang') === 'en' ? 1 : 0, snd: store('q2snd') !== 'off', open: () => { } };
+const ql = new URLSearchParams(location.search).get('lang'); if (ql === 'en' || ql === 'ar') store('qLang', ql);
+export const S = { L: (ql || store('qLang')) === 'en' ? 1 : 0, snd: store('q2snd') !== 'off', open: () => { } };
 export const tx = a => a[S.L], name = p => p.t[S.L].split(' — ')[0], RED = 0xd4121f, save = store;
 export const loadScript = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = new URL(u, import.meta.url); s.onload = ok; s.onerror = no; document.head.append(s); });
 
