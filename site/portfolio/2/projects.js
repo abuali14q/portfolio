@@ -1,6 +1,6 @@
 /* مشاريع خزانة المجسمات: الأساس من ../js/data.js، وهنا الصور العالية من مواقع الجولات وتعليقاتها، والمشروعان الجديدان.
    لإضافة صورتك الشخصية: حط الملف في مجلد img باسم me.jpg واكتب 'img/me.jpg' بين القوسين تحت. */
-export const PHOTO = '';
+export const PHOTO = 'img/me.jpg';
 const shots = { // file -> caption
   d9: [['terrace-sunset', 'التراس وقت الغروب', 'The terrace at sunset'], ['east-night', 'الواجهة الشرقية بالليل', 'East façade at night'], ['entrance-night', 'وصول السيارات', 'Arrival court'], ['indoor-pool', 'المسبح الداخلي', 'The indoor pool'], ['lobby-night', 'اللوبي', 'The lobby'], ['lounge-night', 'اللاونج', 'The lounge'], ['seafront-night', 'الفندق من البحر', 'The hotel from the sea'], ['ground-night', 'الدور الأرضي من فوق', 'Ground floor from above'], ['section-night', 'قطاع في البرج', 'A cut through the tower']],
   jish: [['aerial', 'من الجو', 'From above'], ['bridge', 'جسر المشاة', 'The footbridge'], ['air', 'مطاعم الجش', 'Al-Jish restaurants'], ['sidra', 'ميدان السدرة', 'Sidra Square'], ['crafts', 'سوق الحرفيين', 'Crafts market'], ['grill', 'جلسات المشويات', 'Grill seating'], ['darwaza', 'دروازة المشويات', 'Grill gate'], ['night', 'سوق البلد', 'Town market'], ['crafts-iso', 'توزيع سوق الحرفيين', 'Crafts market layout'], ['p-master', 'الماستر بلان', 'Master plan']],
