@@ -10,3 +10,5 @@
   Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
 /portfolio/lib/*
   Cache-Control: public, max-age=2592000, stale-while-revalidate=2592000
+/portfolio/2/img/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
