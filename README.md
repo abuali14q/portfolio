@@ -18,4 +18,4 @@
     npx wrangler pages deploy site --project-name qaffas-portfolio --branch main
 
 مهم: مجلد `site` هو اللي ينرفع، والموقع داخله في `portfolio`، لأن qaffas.pages.dev يقرأ الملفات من هذا المسار.
-- `site/portfolio/2/` النسخة الثانية (خزانة المجسمات): `core.js` الراسم والأصوات، و`cabinet.js` البابان والرفوف، و`hero.js` و`desk.js` و`tools.js` الأقسام، و`app.js` الباقي، و`tour.js` الجولة بالسيارة والطيارة (`tour.html`)، و`projects.js` مشاريع هذي النسخة وصورها ومكان الصورة الشخصية (`PHOTO`)، و`builders.js` مجسمات الشرفة والمنارة وكلمة Soon 3D. باقي المحتوى يُقرأ من `site/portfolio/js/data.js` نفسه. الفيزياء من Matter.js (رخصة MIT).
+- `site/portfolio/2/` النسخة الثانية (خزانة المجسمات): `core.js` الراسم والأصوات، و`cabinet.js` البابان والرفوف، و`hero.js` و`desk.js` و`tools.js` الأقسام، و`app.js` الباقي، و`tour.js` الجولة بالسيارة والطيارة (`tour.html`)، و`projects.js` مشاريع هذي النسخة وصورها ومكان الصورة الشخصية (`PHOTO`)، و`builders.js` مجسمات الشرفة والمنارة وكلمة Soon. باقي المحتوى يُقرأ من `site/portfolio/js/data.js` نفسه. الفيزياء من Matter.js (رخصة MIT).
