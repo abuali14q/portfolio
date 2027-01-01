@@ -45,3 +45,7 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--bg);max-width:none;m
 @media(max-width:860px){.tb{top:auto;bottom:22px}}
 #chips button{background:rgba(255,255,255,.9)}.dark #chips button{background:#2a2a2d;color:#fff}.cards span{opacity:1}
 @media(min-width:861px) and (max-width:1180px){#cupf p{display:none}}
+@media(max-width:860px){#cord{height:66px}#cord::before{height:24px}#cord i{top:22px}.foot{background:linear-gradient(transparent,var(--bg) 22px)}.dark .foot{background:none}}
+@media(max-width:860px){.foot p{flex:1 1 0;min-width:0;font-size:14px;line-height:1.5}.foot #shut{flex:none}}
+@media(max-width:380px){.foot p{display:none}.foot{justify-content:flex-end}}
+@media(max-width:932px) and (max-height:520px) and (orientation:landscape){.ht h1,[dir=ltr] .ht h1{font-size:62px}.ht{top:70px;max-width:52vw}#film{height:640px}.screen{height:330px}.on>#cord{transform:translateY(330px)}.pt{bottom:auto;top:64px}.pt h2{font-size:38px}.th button{width:84px}#work article{min-height:330px}.dh{min-height:330px}.sun{bottom:14px}.dh h2{font-size:38px;bottom:14px}.dh .vt{top:16px}}

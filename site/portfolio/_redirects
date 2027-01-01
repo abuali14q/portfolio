@@ -1,0 +1,5 @@
+/portfolio /portfolio/ 301
+/portfolio/2 /portfolio/2/ 301
+/portfolio/2/index.html /2/ 200
+/portfolio/2/tour.html /2/tour 200
+/portfolio/* /:splat 200

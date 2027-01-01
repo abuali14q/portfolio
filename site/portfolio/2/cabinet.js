@@ -46,7 +46,7 @@ function dress() { // rebuild the carving when the screen shape or the language 
 /* ---------- camera, hover, light switch ---------- */
 let zFar = 30, zNear = 27, camY = .5, pan = 0, panMax = 0, goPan = 0, o = 0, want = 0, night = 0, nightTo = 0, hover = null, mx = 0, my = 0, zoom = null, zk = 0; const look = new G.Vector3(), at = new G.Vector3();
 const st = stage(el, { scene, cam,
-  size() { const a = cam.aspect, t = 2 * Math.tan(cam.fov * Math.PI / 360), need = Math.max((H + .9) / .83, a > 1 ? (W + 2.6) / a : 0); zNear = need / t; zFar = zNear + 3; panMax = Math.max(0, (W + 1 - need * a) / 2); camY = .1; cam.fov = 24; dress(); },
+  size() { const a = cam.aspect, t = 2 * Math.tan(cam.fov * Math.PI / 360), need = Math.max((H + .9) / .83, a > 1 ? (W + 2.6) / a : 0); let ned = need, up = 0; if (a < 1) { const h = st.h || innerHeight; ned = (H + .5) / Math.max(.55, (h - 182) / h); up = 34 / h * ned; } zNear = ned / t; zFar = zNear + 3; panMax = Math.max(0, (W + 1 - ned * a) / 2); camY = .1 - up; cam.fov = 24; dress(); },
   tick(dt, t) {
     const e = k => 1 - Math.pow(k, dt * 60); o += (want - o) * e(want ? .965 : .93); if (Math.abs(want - o) < .002) o = want; doors.forEach(d => { d.g.rotation.y = d.s * o * 2.05; if (d.g.visible !== o < .97) { d.g.visible = o < .97; shadows(); } });
     pan += (goPan - pan) * e(.86); night += (nightTo - night) * e(.9); zk += ((zoom ? 1 : 0) - zk) * e(.9); const z = zFar + (zNear - zFar) * o; at.set(pan, camY + .9 * o, z); look.set(pan, -.05 * o + camY * (1 - o), 0); if (!touch && !RM) { at.x += mx * .9 * o; at.y += my * .4 * o; }

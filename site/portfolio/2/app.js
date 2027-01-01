@@ -21,7 +21,7 @@ const SHOTS = [['f-rw-2.webp', 'لوحات الفكرة والسكتشات', 'Co
 const nextShot = () => { shot = (shot + 1) % SHOTS.length; const s = SHOTS[shot], a = $(face ? '#fa' : '#fb'), b = $(face ? '#fb' : '#fa'); face ^= 1; a.onload = () => { a.classList.add('s'); b.classList.remove('s'); }; a.src = IMG + s[0]; a.alt = s[S.L + 1]; $('#fcap').textContent = s[S.L + 1]; };
 const roll = v => { const f = $('#film'); v ??= !f.classList.contains('on'); if (f.classList.contains('on') === v) return; f.classList.toggle('on', v); play.roll(); clearInterval(timer); if (v) { nextShot(); timer = setInterval(nextShot, 3600); } rollT(); }, rollT = () => { const v = $('#film').classList.contains('on'), t = v ? tx(['ارفع الشاشة', 'Roll it up']) : tx(['نزّل الشاشة', 'Pull the screen down']); $('#roll').textContent = t; $('#cord').setAttribute('aria-label', t); };
 $('#roll').onclick = $('#cord').onclick = () => roll();
-new IntersectionObserver(e => { if (!e[0].isIntersecting) roll(false); else if (!seenFilm) { seenFilm = true; setTimeout(() => roll(true), 700); } }, { threshold: .55 }).observe($('#film')); let seenFilm = false;
+new IntersectionObserver(e => { if (!e[0].isIntersecting) roll(false); else if (!seenFilm) { seenFilm = true; setTimeout(() => roll(true), 700); } }, { threshold: .4 }).observe($('#film')); let seenFilm = false;
 
 /* ---------- flip cards ---------- */
 // الصورة الصحيحة لكل بطاقة: [الملف، نسبة الإطار، التعليق]. اللي ما له صورة حقيقية تطلع له لوحة بالسنة، وإذا توفرت صورته أضف سطره هنا.

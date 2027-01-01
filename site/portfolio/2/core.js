@@ -17,6 +17,8 @@ try { R = new G.WebGLRenderer({ canvas: $('#gl'), antialias: !touch, alpha: true
 if (R) { R.setPixelRatio(Math.min(devicePixelRatio, touch ? 1.6 : 1.5)); R.shadowMap.enabled = true; R.shadowMap.type = G.PCFSoftShadowMap; R.shadowMap.autoUpdate = false; R.toneMapping = G.LinearToneMapping; R.setClearColor(0, 0); }
 // soft studio light for reflections: two strips and a ceiling
 export const env = R && (() => { const s = new G.Scene(), add = (c, k, w, h, x, y, z) => { const m = new G.Mesh(new G.PlaneGeometry(w, h), new G.MeshBasicMaterial({ color: new G.Color(c).multiplyScalar(k), side: G.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); }; s.background = new G.Color(0x8b8b8d); add(0xffffff, 3.2, 8, 4, 0, 6, 2); add(0xfff6ea, 2.6, 2, 7, 6, 1, 4); add(0xf1f5ff, 2.2, 2, 7, -6, 1, 3); const p = new G.PMREMGenerator(R), t = p.fromScene(s, .05).texture; p.dispose(); return t; })();
+// a phone short of memory can drop the 3D picture: start the page again, once a minute at most
+$('#gl').addEventListener('webglcontextlost', e => { e.preventDefault(); const t = Date.now(); if (t - +(store('q2lost') || 0) > 6e4) { store('q2lost', t); location.reload(); } });
 const stages = []; let dirty = 3;
 export const shadows = () => { dirty = 3; };
 export function stage(el, o) { o.el = el; o.seen = false; o.w = o.h = 0; if (R) { o.scene.environment ??= env; stages.push(o); } return o; }
@@ -49,7 +51,9 @@ export const mesh = (g, m, x = 0, y = 0, z = 0, cast = true) => { const o = new 
 const TINT = { glass: 0xa9b1b6, water: 0xb9cdd4, grass: 0xd6dbd2, tree: 0xc9d1c6, flag: 0x3d7a52, red: 0xd4121f, wood: 0xcbb9a3, bronze: 0x8d7a66, mud: 0xe2d8ca, road: 0x9c9c9e, gold: 0xd9c3a0, base: 0xe4e4e2, concrete: 0xe9e9e7, lamp: 0xfff3df, person: 0x2a2a2c };
 const LIT = { glass: [0xffc98a, 0, .9], water: [0x4f8fa8, 0, .35], lamp: [0xffb45e, .25, 1.5], red: [0xd4121f, 0, .75] };
 let hotel = null;
-export const ready = Promise.all([loadScript('../js/real.js'), loadScript('../js/models.js')]);
+// iPhones before iOS 16.4 cannot unpack gzip by themselves
+export const unpack = self.DecompressionStream ? Promise.resolve() : import('./lib/gunzip.js');
+export const ready = Promise.all([unpack, loadScript('../js/real.js'), loadScript('../js/models.js')]);
 export async function model(id, onKeys) {
   await ready; const mats = {}, mat = k => mats[k] ??= std(TINT[k] ?? 0xf4f4f2, { roughness: k === 'water' ? .15 : .72, emissive: LIT[k]?.[0] ?? 0, emissiveIntensity: LIT[k]?.[1] ?? 0, userData: { lit: LIT[k] }, side: G.DoubleSide });
   const line = new G.LineBasicMaterial({ color: 0xf3f3f1, transparent: true, opacity: 0, depthWrite: false }), g = new G.Group();
