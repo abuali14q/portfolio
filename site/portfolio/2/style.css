@@ -72,3 +72,4 @@ img{height:auto}.cnt{position:absolute;z-index:3;top:84px;inset-inline-start:var
 @media(max-width:932px) and (max-height:520px) and (orientation:landscape){.ht{max-width:46vw}.ht p{font-size:15px;line-height:1.5}}
 @media(max-width:380px){#vF{display:none}}
 @media(prefers-reduced-motion:reduce){.lvm i,#shP{animation:none}.nx img{transition:none}}
+[hidden]{display:none!important}
